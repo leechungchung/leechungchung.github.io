@@ -93,8 +93,10 @@
       wraps[i].classList.toggle('gone', on);          // the tab stands in for it, so nothing peeks out under a shorter card
       if (on) n = i + 1;
     });
-    const last = r[r.length - 1];
-    bar.classList.toggle('on', r[0].top <= tops[0] + 1 && last.bottom > barBottom(n) + 120);
+    // once the last card is let go at the end of the stack, the bar rides up with it as one screen
+    const shift = Math.min(0, r[r.length - 1].top - tops[tops.length - 1]);
+    bar.style.transform = shift ? `translateY(${shift}px)` : '';
+    bar.classList.toggle('on', r[0].top <= tops[0] + 1 && barBottom(n) + shift > 0);
   };
   let foldRaf = 0;
   addEventListener('scroll', () => { if (!foldRaf) foldRaf = requestAnimationFrame(() => { foldRaf = 0; fold(); }); }, { passive: true });
