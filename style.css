@@ -163,7 +163,7 @@ h4{font-size:clamp(17px,1.4vw,20px);font-weight:700;letter-spacing:-.02em}
 .stack-end{height:26vh}
 .case-wrap{position:sticky;top:calc(84px + var(--i) * 14px);margin-bottom:34vh}
 .case-wrap:last-child{margin-bottom:0}
-.case-dots{display:none}
+.dots.case-dots{display:none}
 /* pinned bar while the stack is in view: section title + grey tabs for folded cards */
 .fold-bar{position:fixed;top:0;left:0;right:0;z-index:40;background:var(--bg);padding-top:78px;opacity:0;visibility:hidden;transition:opacity .25s,visibility .25s}
 .fold-bar.on{opacity:1;visibility:visible}
@@ -348,7 +348,7 @@ h4{font-size:clamp(17px,1.4vw,20px);font-weight:700;letter-spacing:-.02em}
   .case-wrap{position:static;flex:0 0 88vw;margin:0;scroll-snap-align:center}
   .stack-end{display:none}
   .case{min-height:0}
-  .case-dots{display:flex;justify-content:center;margin-top:18px}
+  .dots.case-dots{display:flex;justify-content:center;margin-top:18px}
   .case-head{flex-direction:column}
   .facts{grid-template-columns:1fr}
   .duo{grid-template-columns:1fr}
