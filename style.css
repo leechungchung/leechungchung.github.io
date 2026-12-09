@@ -163,9 +163,6 @@ h4{font-size:clamp(17px,1.4vw,20px);font-weight:700;letter-spacing:-.02em}
 .stack-end{height:26vh}
 .case-wrap{position:sticky;top:calc(84px + var(--i) * 14px);margin-bottom:34vh}
 .case-wrap:last-child{margin-bottom:0}
-.case-wrap.static{position:static;margin-bottom:24px}
-.case-wrap.static:last-child{margin-bottom:0}
-.stack:has(.static) .stack-end{height:40px}
 .case{padding:0}
 .case-wrap > .case > *{}
 .case-head,.case-body{background:var(--card)}
@@ -317,8 +314,7 @@ h4{font-size:clamp(17px,1.4vw,20px);font-weight:700;letter-spacing:-.02em}
   .nums{grid-template-columns:1fr 1fr;gap:28px 16px}
   .steps{grid-template-columns:1fr}
   .stack{padding:0 12px}
-  .case-wrap{position:static;margin-bottom:16px}
-  .case-wrap:last-child{margin-bottom:0}
+  .case-wrap{margin-bottom:24vh}
   .case{min-height:0}
   .case-head{flex-direction:column}
   .facts{grid-template-columns:1fr}

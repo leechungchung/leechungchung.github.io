@@ -43,15 +43,25 @@
   }, { threshold: 0.6 });
   document.querySelectorAll('[data-count]').forEach(el => cio.observe(el));
 
-  /* ---------- sticky stack guard: only stick when the card fits the viewport ---------- */
+  /* ---------- sticky stack: cards taller than the viewport scroll to their bottom, then stick ---------- */
   const guard = () => {
     const wraps = [...document.querySelectorAll('.case-wrap')];
     const cards = wraps.map(w => w.querySelector('.case'));
     cards.forEach(c => c.style.minHeight = '');
+    const mobile = innerWidth <= 640;
+    const head = mobile ? 72 : 84, step = mobile ? 10 : 14, gap = 16;
     const max = Math.max(...cards.map(c => c.offsetHeight));
-    const fits = max <= innerHeight - 130 && innerWidth > 640;
-    wraps.forEach(w => w.classList.toggle('static', !fits));
+    const fits = max <= innerHeight - head - step * (wraps.length - 1) - gap;
     if (fits) cards.forEach(c => c.style.minHeight = max + 'px');
+    let prevBottom = -Infinity;
+    wraps.forEach((w, i) => {
+      const h = cards[i].offsetHeight;
+      const top = Math.min(head + i * step, innerHeight - h - gap);
+      w.style.top = top + 'px';
+      // a shorter card must still cover the stuck card beneath it
+      if (top + h < prevBottom) cards[i].style.minHeight = (prevBottom - top) + 'px';
+      prevBottom = Math.max(prevBottom, top + cards[i].offsetHeight);
+    });
   };
   guard(); addEventListener('resize', guard, { passive: true }); addEventListener('load', guard);
 
