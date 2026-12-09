@@ -163,6 +163,19 @@ h4{font-size:clamp(17px,1.4vw,20px);font-weight:700;letter-spacing:-.02em}
 .stack-end{height:26vh}
 .case-wrap{position:sticky;top:calc(84px + var(--i) * 14px);margin-bottom:34vh}
 .case-wrap:last-child{margin-bottom:0}
+.case-dots{display:none}
+/* pinned bar while the stack is in view: section title + grey tabs for folded cards */
+.fold-bar{position:fixed;top:0;left:0;right:0;z-index:40;background:var(--bg);padding-top:78px;opacity:0;visibility:hidden;transition:opacity .25s,visibility .25s}
+.fold-bar.on{opacity:1;visibility:visible}
+.fold-in{width:100%;max-width:1360px;margin:0 auto;display:flex;flex-direction:column}
+.case-wrap.gone > .case{opacity:0}
+.case{transition:opacity .3s}
+.fold-title{padding:0 clamp(22px,3vw,44px);font-family:"Paperlogy","Pretendard Variable",sans-serif;font-weight:800;font-size:22px;letter-spacing:-.03em;height:44px;line-height:32px;color:var(--ink)}
+.fold-tab{display:none;align-items:center;height:36px;padding:0 clamp(22px,3vw,44px);border:1px solid var(--line);border-bottom:0;border-radius:var(--r) var(--r) 0 0;background:var(--card);
+  color:var(--ink3);font-size:14px;font-weight:600;text-align:left;width:100%;transition:color .2s}
+.fold-tab.on{display:flex}
+.fold-tab:hover{color:var(--ink)}
+.fold-tab small{font-weight:400;margin-left:10px;font-size:12.5px}
 .case{padding:0}
 .case-wrap > .case > *{}
 .case-head,.case-body{background:var(--card)}
@@ -170,6 +183,16 @@ h4{font-size:clamp(17px,1.4vw,20px);font-weight:700;letter-spacing:-.02em}
   padding:clamp(22px,2.4vw,34px) clamp(22px,3vw,44px);display:flex;flex-direction:column;gap:clamp(18px,2vw,26px)}
 .case-head{display:flex;justify-content:space-between;align-items:flex-start;gap:24px}
 .case-body{display:grid;grid-template-columns:minmax(0,6fr) minmax(0,6fr);gap:clamp(22px,3vw,48px);align-items:start}
+/* wide screens: lift the screenshot up beside the title so no empty block sits under the link pill */
+@media (min-width:1101px){
+  .case{display:grid;grid-template-columns:minmax(0,6fr) minmax(0,6fr);grid-template-rows:auto auto 1fr;
+    grid-template-areas:"head pill" "head visual" "facts visual";column-gap:clamp(22px,3vw,48px);row-gap:clamp(14px,1.6vw,22px);align-items:start}
+  .case-head,.case-body{display:contents}
+  .case-head > div{grid-area:head}
+  .case-head > :not(div){grid-area:pill;justify-self:end}
+  .facts{grid-area:facts}
+  .visual{grid-area:visual}
+}
 .facts{display:grid;grid-template-columns:1fr 1fr;gap:clamp(16px,1.8vw,26px)}
 .fact b{display:block;font-size:12.5px;letter-spacing:.06em;color:var(--accent);margin-bottom:8px}
 .fact p{font-size:14px;color:var(--ink2);line-height:1.6}
@@ -313,9 +336,13 @@ h4{font-size:clamp(17px,1.4vw,20px);font-weight:700;letter-spacing:-.02em}
   .strip-wrap{height:340px;gap:10px}
   .nums{grid-template-columns:1fr 1fr;gap:28px 16px}
   .steps{grid-template-columns:1fr}
-  .stack{padding:0 12px}
-  .case-wrap{margin-bottom:24vh}
+  /* phones: swipe the case cards left/right instead of stacking them */
+  .stack{display:flex;align-items:flex-start;gap:12px;padding:0 6vw;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;overscroll-behavior-x:contain}
+  .stack::-webkit-scrollbar{display:none}
+  .case-wrap{position:static;flex:0 0 88vw;margin:0;scroll-snap-align:center}
+  .stack-end{display:none}
   .case{min-height:0}
+  .case-dots{display:flex;justify-content:center;margin-top:18px}
   .case-head{flex-direction:column}
   .facts{grid-template-columns:1fr}
   .duo{grid-template-columns:1fr}

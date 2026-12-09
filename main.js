@@ -43,20 +43,78 @@
   }, { threshold: 0.6 });
   document.querySelectorAll('[data-count]').forEach(el => cio.observe(el));
 
-  /* ---------- sticky stack: cards taller than the viewport scroll to their bottom, then stick ---------- */
+  /* ---------- case studies: sticky stack on wide screens, swipe carousel on phones ---------- */
+  const stack = document.querySelector('.stack');
+  const wraps = [...stack.querySelectorAll('.case-wrap')];
+  const cards = wraps.map(w => w.querySelector('.case'));
+  const BAR = 122, TAB = 36, GAP = 16;               // must match .fold-bar padding + .fold-title / .fold-tab heights
+  const isPhone = () => innerWidth <= 640;
+  const barBottom = n => BAR + n * TAB;              // bottom of the pinned bar while n cards are folded
+  let tops = [];
+
+  // pinned bar: section title, then one grey tab per folded card
+  const bar = document.createElement('div');
+  bar.className = 'fold-bar';
+  bar.innerHTML = '<div class="fold-in"><div class="fold-title"></div></div>';
+  bar.querySelector('.fold-title').textContent = document.querySelector('#work .sec-head h2').textContent;
+  const tabs = wraps.slice(0, -1).map((w, i) => {
+    const t = document.createElement('button');
+    t.className = 'fold-tab';
+    t.textContent = w.querySelector('h3').textContent;
+    t.addEventListener('click', () => {
+      w.style.position = 'static';                    // where the card sits in the page flow
+      const y = w.getBoundingClientRect().top + scrollY;
+      w.style.position = '';
+      scrollTo({ top: y - barBottom(i), behavior: reduce ? 'auto' : 'smooth' });
+    });
+    bar.firstChild.appendChild(t);
+    return t;
+  });
+  document.body.appendChild(bar);
+
   const guard = () => {
-    const wraps = [...document.querySelectorAll('.case-wrap')];
-    const cards = wraps.map(w => w.querySelector('.case'));
     cards.forEach(c => c.style.minHeight = '');
-    const mobile = innerWidth <= 640;
-    const head = mobile ? 72 : 84, step = mobile ? 10 : 14, gap = 16;
-    // every card gets the same height and the same offset, so each one lands on the last the same way
-    const max = Math.max(...cards.map(c => c.offsetHeight));
-    cards.forEach(c => c.style.minHeight = max + 'px');
-    // a card taller than the screen sticks only once its bottom is in view
-    const base = Math.min(head, innerHeight - max - gap - step * (wraps.length - 1));
-    wraps.forEach((w, i) => w.style.top = (base + i * step) + 'px');
+    wraps.forEach(w => w.style.top = '');
+    if (isPhone()) { bar.classList.remove('on'); wraps.forEach(w => w.classList.remove('gone')); return; }
+    // a card lands just under the bar; one taller than the space left sticks only once its bottom is in view
+    tops = wraps.map((w, i) => Math.min(barBottom(i), innerHeight - cards[i].offsetHeight - GAP));
+    wraps.forEach((w, i) => w.style.top = tops[i] + 'px');
+    fold();
   };
+
+  // card i is folded once card i+1 has slid up to where it lands; its title then shows as a grey tab
+  const fold = () => {
+    if (isPhone()) return;
+    const r = wraps.map(w => w.getBoundingClientRect());
+    let n = 0;
+    tabs.forEach((t, i) => {
+      const on = r[i + 1].top <= barBottom(i + 1) + 1;
+      t.classList.toggle('on', on);
+      wraps[i].classList.toggle('gone', on);          // the tab stands in for it, so nothing peeks out under a shorter card
+      if (on) n = i + 1;
+    });
+    const last = r[r.length - 1];
+    bar.classList.toggle('on', r[0].top <= tops[0] + 1 && last.bottom > barBottom(n) + 120);
+  };
+  let foldRaf = 0;
+  addEventListener('scroll', () => { if (!foldRaf) foldRaf = requestAnimationFrame(() => { foldRaf = 0; fold(); }); }, { passive: true });
+
+  // phone carousel dots
+  const caseDots = document.createElement('div');
+  caseDots.className = 'dots case-dots';
+  wraps.forEach((w, i) => {
+    const d = document.createElement('i');
+    if (i === 0) d.classList.add('on');
+    d.addEventListener('click', () => stack.scrollTo({ left: w.offsetLeft - stack.offsetLeft - (stack.clientWidth - w.offsetWidth) / 2, behavior: reduce ? 'auto' : 'smooth' }));
+    caseDots.appendChild(d);
+  });
+  stack.after(caseDots);
+  const caseDotEls = [...caseDots.children];
+  const caseIO = new IntersectionObserver(es => {
+    es.forEach(e => { if (e.isIntersecting && e.intersectionRatio > 0.6) { const k = wraps.indexOf(e.target); caseDotEls.forEach((d, i) => d.classList.toggle('on', i === k)); } });
+  }, { root: stack, threshold: [0.6] });
+  wraps.forEach(w => caseIO.observe(w));
+
   guard(); addEventListener('resize', guard, { passive: true }); addEventListener('load', guard);
 
   /* ---------- team carousel ---------- */
