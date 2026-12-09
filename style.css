@@ -362,7 +362,9 @@ h4{font-size:clamp(17px,1.4vw,20px);font-weight:700;letter-spacing:-.02em}
   .fact p{font-size:13px;line-height:1.5}
   .visual{gap:8px}
   .case .bezel img,.case .bezel video{aspect-ratio:2/1}
-  .visual .marq,.visual .chips{display:none}
+  .stack{align-items:stretch}
+  .case-wrap{display:flex}
+  .case-wrap > .case{flex:1}
   .press-src{display:none}
   .press a{padding:7px 0}
   .press-t{font-size:13px;margin-top:0}
