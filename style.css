@@ -343,13 +343,29 @@ h4{font-size:clamp(17px,1.4vw,20px);font-weight:700;letter-spacing:-.02em}
   .nums{grid-template-columns:1fr 1fr;gap:28px 16px}
   .steps{grid-template-columns:1fr}
   /* phones: swipe the case cards left/right instead of stacking them */
-  .stack{display:flex;align-items:flex-start;gap:12px;padding:0 6vw;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;overscroll-behavior-x:contain}
+  .stack{display:flex;align-items:flex-start;gap:12px;padding:0 6vw;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;overscroll-behavior-x:contain;touch-action:pan-y}
   .stack::-webkit-scrollbar{display:none}
-  .case-wrap{position:static;flex:0 0 88vw;margin:0;scroll-snap-align:center}
+  .case-wrap{position:static;flex:0 0 88vw;margin:0;scroll-snap-align:center;scroll-snap-stop:always}
   .stack-end{display:none}
   .case{min-height:0}
   .dots.case-dots{display:flex;justify-content:center;margin-top:18px}
   .case-head{flex-direction:column}
+  /* phones: tighter card so one fits on a screen */
+  .case{padding:18px 18px 20px;gap:14px}
+  .case-head{gap:10px}
+  .case h3{font-size:24px}
+  .case-kicker{font-size:12px;margin-bottom:6px}
+  .case-one{font-size:14px;margin-top:8px;line-height:1.5}
+  .case-head .pill{height:30px;padding:0 12px;font-size:12px}
+  .facts{gap:12px}
+  .fact b{font-size:12px;margin-bottom:3px}
+  .fact p{font-size:13px;line-height:1.5}
+  .visual{gap:8px}
+  .case .bezel img,.case .bezel video{aspect-ratio:2/1}
+  .visual .marq,.visual .chips{display:none}
+  .press-src{display:none}
+  .press a{padding:7px 0}
+  .press-t{font-size:13px;margin-top:0}
   .facts{grid-template-columns:1fr}
   .duo{grid-template-columns:1fr}
   .phones{flex-wrap:wrap}

@@ -107,13 +107,41 @@
   let foldRaf = 0;
   addEventListener('scroll', () => { if (!foldRaf) foldRaf = requestAnimationFrame(() => { foldRaf = 0; fold(); }); }, { passive: true });
 
+  // phone carousel: one card per swipe, however hard the flick
+  const cardLeft = i => wraps[i].offsetLeft - (stack.clientWidth - wraps[i].offsetWidth) / 2;   // .stack is the offsetParent
+  const nearest = () => wraps.reduce((b, w, i) => Math.abs(cardLeft(i) - stack.scrollLeft) < Math.abs(cardLeft(b) - stack.scrollLeft) ? i : b, 0);
+  let snapTimer = 0;
+  const goCard = i => {
+    i = Math.max(0, Math.min(wraps.length - 1, i));
+    stack.style.scrollSnapType = 'none';             // let the smooth scroll land where we say, then snap again
+    stack.scrollTo({ left: cardLeft(i), behavior: reduce ? 'auto' : 'smooth' });
+    clearTimeout(snapTimer); snapTimer = setTimeout(() => stack.style.scrollSnapType = '', 450);
+  };
+  let sx = 0, sy = 0, sl = 0, from = 0, dx = 0, mode = '';
+  stack.addEventListener('touchstart', e => {
+    if (!isPhone()) return;
+    sx = e.touches[0].clientX; sy = e.touches[0].clientY; sl = stack.scrollLeft; from = nearest(); dx = 0; mode = '';
+  }, { passive: true });
+  stack.addEventListener('touchmove', e => {
+    if (!isPhone() || mode === 'y') return;
+    dx = e.touches[0].clientX - sx;
+    const dy = e.touches[0].clientY - sy;
+    if (!mode) { if (Math.abs(dx) > 8 && Math.abs(dx) > Math.abs(dy)) { mode = 'x'; stack.style.scrollSnapType = 'none'; } else if (Math.abs(dy) > 8) { mode = 'y'; return; } else return; }
+    stack.scrollLeft = sl - dx;                      // the card follows the finger
+  }, { passive: true });
+  stack.addEventListener('touchend', () => {
+    if (mode !== 'x') return;
+    mode = '';
+    goCard(from + (dx < -40 ? 1 : dx > 40 ? -1 : 0));
+  });
+
   // phone carousel dots
   const caseDots = document.createElement('div');
   caseDots.className = 'dots case-dots';
   wraps.forEach((w, i) => {
     const d = document.createElement('i');
     if (i === 0) d.classList.add('on');
-    d.addEventListener('click', () => stack.scrollTo({ left: w.offsetLeft - stack.offsetLeft - (stack.clientWidth - w.offsetWidth) / 2, behavior: reduce ? 'auto' : 'smooth' }));
+    d.addEventListener('click', () => goCard(i));
     caseDots.appendChild(d);
   });
   stack.after(caseDots);
