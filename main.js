@@ -75,10 +75,14 @@
   const guard = () => {
     cards.forEach(c => c.style.minHeight = '');
     wraps.forEach(w => w.style.top = '');
-    if (isPhone()) { bar.classList.remove('on'); wraps.forEach(w => w.classList.remove('gone')); return; }
+    if (isPhone()) { bar.classList.remove('on'); wraps.forEach(w => w.classList.remove('gone', 'landed')); return; }
     // a card lands just under the bar; one taller than the space left sticks only once its bottom is in view
     tops = wraps.map((w, i) => Math.min(barBottom(i), innerHeight - cards[i].offsetHeight - GAP));
-    wraps.forEach((w, i) => w.style.top = tops[i] + 'px');
+    wraps.forEach((w, i) => {
+      w.style.top = tops[i] + 'px';
+      w.style.setProperty('--cl', cards[i].offsetLeft + 'px');   // lets the corner fill line up with the card's own borders
+      w.style.setProperty('--cw', cards[i].offsetWidth + 'px');
+    });
     fold();
   };
 
@@ -93,6 +97,8 @@
       wraps[i].classList.toggle('gone', on);          // the tab stands in for it, so nothing peeks out under a shorter card
       if (on) n = i + 1;
     });
+    // the card sitting right under the last tab shows that tab's white behind its rounded corners
+    wraps.forEach((w, i) => w.classList.toggle('landed', i > 0 && i === n));
     // once the last card is let go at the end of the stack, the bar rides up with it as one screen
     const shift = Math.min(0, r[r.length - 1].top - tops[tops.length - 1]);
     bar.style.transform = shift ? `translateY(${shift}px)` : '';
